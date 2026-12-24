@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YANMAR 6EY22(A)LW Command Center</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      background: #0b1120;
+      color: #f1f5f9;
+      padding-bottom: 30px;
+    }
+    header {
+      background: #111827;
+      border-bottom: 1px solid #334155;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    header h1 { margin: 0; font-size: 16px; color: #38bdf8; }
+    .sub { font-size: 11px; color: #94a3b8; }
+    .credit { font-size: 11px; color: #f43f5e; font-weight: 600; margin-top: 2px; }
+    .nav-tabs {
+      display: flex;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 8px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 13px;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+      background: #0f172a;
+    }
+    main { padding: 12px; max-width: 960px; margin: 0 auto; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 10px 0; font-size: 14px; color: #f8fafc; }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    th, td {
+      border: 1px solid #334155;
+      padding: 6px;
+      text-align: left;
+    }
+    th { background: #0f172a; color: #94a3b8; }
+    .btn-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    button.btn {
+      background: #0ea5e9;
+      border: none;
+      color: #fff;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    button.btn-green { background: #10b981; }
+    button.btn-amber { background: #f59e0b; color: #0f172a; }
+    button.btn-red { background: #ef4444; }
+    pre.report {
+      background: #090e1a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 12px;
+      color: #7dd3fc;
+      white-space: pre-wrap;
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .table-wrap { overflow-x: auto; }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <svg class="logo-badge" viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="54" cy="54" r="50" fill="#0F172A" stroke="#334155" stroke-width="4"/>
+      <path fill="#E11D48" d="M54,18 L80,36 L80,72 L54,90 L28,72 L28,36 Z"/>
+      <path fill="#0F172A" d="M54,26 L72,39 L72,69 L54,82 L36,69 L36,39 Z"/>
+      <path fill="#FFFFFF" d="M41,37 L49,37 L54,50 L59,37 L67,37 L58,58 L58,73 L50,73 L50,58 Z"/>
+      <rect x="40" y="76" width="28" height="3" fill="#38BDF8"/>
+    </svg>
+    <div>
+      <h1>YANMAR 6EY22(A)LW Command</h1>
+      <div class="sub">Offline Diagnostics • Pmax / Temp / Rack Tuning • CSV Export</div>
+      <div class="credit">App created by Abhijeet Kumar</div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchGen('AE1', this)">AE #1</button>
+    <button class="tab-btn" onclick="switchGen('AE2', this)">AE #2</button>
+    <button class="tab-btn" onclick="switchGen('AE3', this)">AE #3</button>
+  </nav>
+
+  <main>
+    <div class="card">
+      <h2 id="panelTitle">AE #1 — Fuel Quality, Load &amp; Baseline</h2>
+      <div class="row">
+        <div>
+          <label>Running Hours (RH)</label>
+          <input type="number" id="rh" placeholder="e.g. 12450" />
+        </div>
+        <div>
+          <label>Load (kW)</label>
+          <input type="number" id="loadKw" placeholder="e.g. 600" />
+        </div>
+        <div>
+          <label>Density @ 15°C (kg/m³)</label>
+          <input type="number" id="fuelDensity" step="0.1" value="965" />
+        </div>
+        <div>
+          <label>Viscosity (cSt)</label>
+          <input type="number" id="fuelVisc" step="0.1" value="12.5" />
+        </div>
+        <div>
+          <label>Base Pmax (MPa)</label>
+          <input type="number" id="basePmax" step="0.1" value="17.8" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cylinder Live Data (Cyl #1 – #6)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cyl</th>
+              <th>Temp (°C)</th>
+              <th>Pmax (MPa)</th>
+              <th>Rack (mm)</th>
+            </tr>
+          </thead>
+          <tbody id="cylBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-bar">
+        <button class="btn" onclick="analyzeCurrent()">Analyze &amp; Tune</button>
+        <button class="btn btn-green" onclick="saveLogEntry()">Save Log</button>
+        <button class="btn btn-amber" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-red" onclick="clearGenLogs()">Clear Logs</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tuning &amp; Diagnostic Suggestions</h2>
+      <pre class="report" id="output">Enter cylinder values above and tap "Analyze & Tune".</pre>
+    </div>
+
+    <div class="card">
+      <h2>Saved Logs (<span id="logCount">0</span>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>RH</th>
+              <th>kW</th>
+              <th>Avg °C</th>
+              <th>Avg MPa</th>
+              <th>Spread</th>
+              <th>Summary</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    YANMAR 6EY22(A)LW Offline Command Center • App created by Abhijeet Kumar
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'yanmar_6ey22alw_android_v1';
+    let currentGen = 'AE1';
+    let db = {
+      AE1: { inputs: null, logs: [] },
+      AE2: { inputs: null, logs: [] },
+      AE3: { inputs: null, logs: [] }
+    };
+
+    function safeLoad() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) db = JSON.parse(raw);
+      } catch (e) {}
+    }
+
+    function safeSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function buildCylRows() {
+      let html = '';
+      for (let i = 1; i <= 6; i++) {
+        html += `
+          <tr>
+            <td><strong>#${i}</strong></td>
+            <td><input type="number" id="temp_${i}" placeholder="380" /></td>
+            <td><input type="number" step="0.1" id="pmax_${i}" placeholder="17.8" /></td>
+            <td><input type="number" step="0.1" id="rack_${i}" placeholder="22.0" /></td>
+          </tr>`;
+      }
+      document.getElementById('cylBody').innerHTML = html;
+    }
+
+    function readInputs() {
+      const cyls = [];
+      for (let i = 1; i <= 6; i++) {
+        cyls.push({
+          cyl: i,
+          temp: parseFloat(document.getElementById('temp_' + i).value) || 0,
+          pmax: parseFloat(document.getElementById('pmax_' + i).value) || 0,
+          rack: parseFloat(document.getElementById('rack_' + i).value) || 0
+        });
+      }
+      return {
+        rh: document.getElementById('rh').value || '',
+        loadKw: document.getElementById('loadKw').value || '',
+        fuelDensity: parseFloat(document.getElementById('fuelDensity').value) || 965,
+        fuelVisc: parseFloat(document.getElementById('fuelVisc').value) || 12.5,
+        basePmax: parseFloat(document.getElementById('basePmax').value) || 17.8,
+        cyls
+      };
+    }
+
+    function writeInputs(data) {
+      document.getElementById('rh').value = data?.rh || '';
+      document.getElementById('loadKw').value = data?.loadKw || '';
+      document.getElementById('fuelDensity').value = data?.fuelDensity ?? 965;
+      document.getElementById('fuelVisc').value = data?.fuelVisc ?? 12.5;
+      document.getElementById('basePmax').value = data?.basePmax ?? 17.8;
+      for (let i = 1; i <= 6; i++) {
+        const c = data?.cyls?.[i - 1];
+        document.getElementById('temp_' + i).value = c && c.temp ? c.temp : '';
+        document.getElementById('pmax_' + i).value = c && c.pmax ? c.pmax : '';
+        document.getElementById('rack_' + i).value = c && c.rack ? c.rack : '';
+      }
+    }
+
+    function switchGen(gen, btn) {
+      db[currentGen].inputs = readInputs();
+      safeSave();
+      currentGen = gen;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panelTitle').textContent = `${gen.replace('AE', 'AE #')} — Fuel Quality, Load & Baseline`;
+      writeInputs(db[currentGen].inputs);
+      renderLogs();
+      document.getElementById('output').textContent = 'Switched to ' + gen + '. Tap "Analyze & Tune" to evaluate.';
+    }
+
+    function analyzeData(data) {
+      const validTemps = data.cyls.map(c => c.temp).filter(v => v > 0);
+      const validPmax = data.cyls.map(c => c.pmax).filter(v => v > 0);
+      const validRack = data.cyls.map(c => c.rack).filter(v => v > 0);
+
+      const avgTemp = validTemps.length ? validTemps.reduce((a, b) => a + b, 0) / validTemps.length : 0;
+      const avgPmax = validPmax.length ? validPmax.reduce((a, b) => a + b, 0) / validPmax.length : 0;
+      const avgRack = validRack.length ? validRack.reduce((a, b) => a + b, 0) / validRack.length : 0;
+
+      const maxP = validPmax.length ? Math.max(...validPmax) : 0;
+      const minP = validPmax.length ? Math.min(...validPmax) : 0;
+      const spreadP = maxP - minP;
+
+      const densityAdj = (data.fuelDensity - 965) * 0.005;
+      const viscAdj = (data.fuelVisc - 12.5) * -0.04;
+      const expectedPmax = data.basePmax + densityAdj + viscAdj;
+
+      const lines = [];
+      lines.push(`=== ${currentGen} DIAGNOSTIC REPORT ===`);
+      lines.push(`Expected Pmax: ${expectedPmax.toFixed(2)} MPa | Avg: ${avgPmax.toFixed(2)} MPa | Spread: ${spreadP.toFixed(2)} MPa`);
+      lines.push(`Avg Temp: ${avgTemp.toFixed(1)} °C | Avg Rack: ${avgRack.toFixed(2)}`);
+      lines.push('');
+
+      if (validPmax.length && spreadP > 0.6) {
+        lines.push(`[ALERT] Pmax spread (${spreadP.toFixed(2)} MPa) exceeds typical 0.6 MPa limit.`);
+      }
+      if (data.fuelVisc < 11 || data.fuelVisc > 14) {
+        lines.push(`[FUEL] Inlet viscosity (${data.fuelVisc} cSt) outside 11–14 cSt range.`);
+      }
+
+      const flags = [];
+      data.cyls.forEach(c => {
+        if (!c.temp && !c.pmax && !c.rack) return;
+        const notes = [];
+        if (c.pmax && avgPmax && c.pmax > avgPmax + 0.4) {
+          notes.push('Pmax HIGH -> Check FIP rack scale or early timing.');
+        } else if (c.pmax && avgPmax && c.pmax < avgPmax - 0.4) {
+          notes.push('Pmax LOW -> Check nozzle opening pressure (45.0 ± 0.5 MPa) or compression.');
+        }
+        if (c.temp && avgTemp && c.temp > avgTemp + 40) {
+          notes.push('Temp HIGH -> Possible after-burning, fouled nozzle, or retarded timing.');
+        } else if (c.temp && avgTemp && c.temp < avgTemp - 40) {
+          notes.push('Temp LOW -> Possible misfire, stuck rack, or HP leak.');
+        }
+        if (c.rack && avgRack && Math.abs(c.rack - avgRack) > 1.0) {
+          notes.push(`Rack off avg (${c.rack} vs ${avgRack.toFixed(1)}) -> Equalize & verify match marks (Sec 5003).`);
+        }
+        if (notes.length) {
+          flags.push(`Cyl #${c.cyl}`);
+          lines.push(`• Cyl #${c.cyl}: ${notes.join(' ')}`);
+        }
+      });
+
+      if (!flags.length) {
+        lines.push('All entered cylinders look balanced.');
+      }
+
+      return {
+        text: lines.join('\n'),
+        avgTemp,
+        avgPmax,
+        spreadP,
+        summary: flags.length ? 'Check: ' + flags.join(', ') : 'Balanced'
+      };
+    }
+
+    function analyzeCurrent() {
+      const data = readInputs();
+      db[currentGen].inputs = data;
+      safeSave();
+      document.getElementById('output').textContent = analyzeData(data).text;
+    }
+
+    function saveLogEntry() {
+      const data = readInputs();
+      db[currentGen].inputs = data;
+      const res = analyzeData(data);
+      db[currentGen].logs.unshift({
+        time: new Date().toLocaleString(),
+        rh: data.rh,
+        loadKw: data.loadKw,
+        fuelDensity: data.fuelDensity,
+        fuelVisc: data.fuelVisc,
+        avgTemp: res.avgTemp.toFixed(1),
+        avgPmax: res.avgPmax.toFixed(2),
+        spreadP: res.spreadP.toFixed(2),
+        summary: res.summary,
+        cyls: data.cyls
+      });
+      safeSave();
+      renderLogs();
+      document.getElementById('output').textContent = res.text + '\n\n[SAVED TO ' + currentGen + ' LOG]';
+    }
+
+    function renderLogs() {
+      const logs = db[currentGen].logs || [];
+      document.getElementById('logCount').textContent = logs.length;
+      document.getElementById('logBody').innerHTML = logs.map(l => `
+        <tr>
+          <td>${l.time}</td>
+          <td>${l.rh}</td>
+          <td>${l.loadKw}</td>
+          <td>${l.avgTemp}</td>
+          <td>${l.avgPmax}</td>
+          <td>${l.spreadP}</td>
+          <td>${l.summary}</td>
+        </tr>`).join('');
+    }
+
+    function clearGenLogs() {
+      if (confirm('Clear all saved logs for ' + currentGen + '?')) {
+        db[currentGen].logs = [];
+        safeSave();
+        renderLogs();
+      }
+    }
+
+    function exportCSV() {
+      const logs = db[currentGen].logs || [];
+      if (!logs.length) {
+        alert('No saved logs to export for ' + currentGen + '. Tap "Save Log" first.');
+        return;
+      }
+      const header = [
+        'Generator', 'Timestamp', 'RH', 'Load_kW', 'FuelDensity_15C', 'FuelVisc_cSt',
+        'AvgTemp_C', 'AvgPmax_MPa', 'PmaxSpread_MPa', 'Summary',
+        'C1_Temp', 'C1_Pmax', 'C1_Rack', 'C2_Temp', 'C2_Pmax', 'C2_Rack',
+        'C3_Temp', 'C3_Pmax', 'C3_Rack', 'C4_Temp', 'C4_Pmax', 'C4_Rack',
+        'C5_Temp', 'C5_Pmax', 'C5_Rack', 'C6_Temp', 'C6_Pmax', 'C6_Rack'
+      ];
+      const rows = logs.map(l => {
+        const cylFlat = (l.cyls || []).flatMap(c => [c.temp, c.pmax, c.rack]);
+        return [
+          currentGen, `"${l.time}"`, l.rh, l.loadKw, l.fuelDensity, l.fuelVisc,
+          l.avgTemp, l.avgPmax, l.spreadP, `"${l.summary}"`, ...cylFlat
+        ].join(',');
+      });
+      const csv = [header.join(','), ...rows].join('\n');
+      const fileName = `${currentGen}_Tuning_Logs.csv`;
+      if (window.AndroidBridge && window.AndroidBridge.saveAndShareCsv) {
+        window.AndroidBridge.saveAndShareCsv(fileName, csv);
+      } else {
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    buildCylRows();
+    safeLoad();
+    writeInputs(db[currentGen].inputs);
+    renderLogs();
+  </script>
+</body>
+</html>
